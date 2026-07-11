@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PersonalMenu — AI Health Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+    <div class="header-inner">
+        <div class="logo">
+            <span class="logo-icon">🍽️</span>
+            <span class="logo-text">PersonalMenu</span>
+        </div>
+        <nav>
+            <a href="/" class="nav-link active">Analyzer</a>
+            <a href="/about" class="nav-link">About</a>
+        </nav>
+        <div class="model-badge">
+            {{ model_info.get('model_name', 'ML Model') }}
+            <span class="acc">{{ model_info.get('chosen_accuracy', '') }}% acc</span>
+        </div>
+    </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+    <div class="hero-tag">AI-Powered · Personalized · Real-time</div>
+    <h1>Know What You're <br><span class="highlight">Actually Eating</span></h1>
+    <p class="hero-sub">Paste any restaurant menu. Tell us your health condition and cuisine. <br>
+    We analyze every dish — personalized for <em>you</em>, not the average person.</p>
+</section>
+
+<!-- ── MAIN FORM ── -->
+<main>
+    <section class="form-card">
+        <form method="POST" action="/">
+
+            <div class="form-row">
+                <!-- Health Condition -->
+                <div class="form-group">
+                    <label for="condition">
+                        <span class="label-icon">🩺</span> Your Health Condition
+                    </label>
+                    <div class="select-wrap">
+                        <select name="condition" id="condition">
+                            <option value="Healthy"      {% if condition == 'Healthy' %}selected{% endif %}>Healthy (No restrictions)</option>
+                            <option value="Diabetic"     {% if condition == 'Diabetic' %}selected{% endif %}>Diabetic</option>
+                            <option value="Hypertensive" {% if condition == 'Hypertensive' %}selected{% endif %}>Hypertensive (High BP)</option>
+                            <option value="Obese"        {% if condition == 'Obese' %}selected{% endif %}>Obese / Weight Management</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Cuisine Type -->
+                <div class="form-group">
+                    <label for="cuisine">
+                        <span class="label-icon">🌍</span> Cuisine Type
+                    </label>
+                    <div class="select-wrap">
+                        <select name="cuisine" id="cuisine">
+                            <option value="North Indian"  {% if cuisine == 'North Indian' %}selected{% endif %}>North Indian</option>
+                            <option value="South Indian"  {% if cuisine == 'South Indian' %}selected{% endif %}>South Indian</option>
+                            <option value="Chinese"       {% if cuisine == 'Chinese' %}selected{% endif %}>Chinese</option>
+                            <option value="Italian"       {% if cuisine == 'Italian' %}selected{% endif %}>Italian</option>
+                            <option value="Continental"   {% if cuisine == 'Continental' %}selected{% endif %}>Continental</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Input -->
+            <div class="form-group full">
+                <label for="menu">
+                    <span class="label-icon">📋</span> Paste Menu Items
+                    <span class="label-hint">comma separated</span>
+                </label>
+                <textarea name="menu" id="menu" rows="4"
+                    placeholder="e.g. Butter Naan, Dal Tadka, Rasgulla, Tandoori Chicken, Gulab Jamun, Palak Paneer">{{ menu_text }}</textarea>
+                <div class="char-hint">Tip: Separate dishes with commas. Up to 30 dishes at once.</div>
+            </div>
+
+            {% if error %}
+            <div class="error-box">⚠️ {{ error }}</div>
+            {% endif %}
+
+            <button type="submit" class="analyze-btn">
+                <span>🔍 Analyze My Menu</span>
+                <div class="btn-glow"></div>
+            </button>
+        </form>
+    </section>
+
+    <!-- ── RESULTS ── -->
+    {% if results %}
+    <section class="results" id="results">
+
+        <!-- Score Circle -->
+        <div class="score-section">
+            <div class="score-ring {{ score_color }}">
+                <svg viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                    <circle class="ring-fill" cx="60" cy="60" r="50"
+                        stroke-dasharray="{{ (overall_score / 100) * 314 }} 314"/>
+                </svg>
+                <div class="score-inner">
+                    <span class="score-num">{{ overall_score }}</span>
+                    <span class="score-label">{{ score_label }}</span>
+                </div>
+            </div>
+            <div class="score-meta">
+                <h2>Menu Health Score</h2>
+                <p class="score-for">
+                    Analyzed for: <strong>{{ condition }}</strong> ·
+                    Cuisine: <strong>{{ cuisine }}</strong>
+                </p>
+                {% if condition_tip %}
+                <div class="condition-tip">{{ condition_tip }}</div>
+                {% endif %}
+                {% if cuisine_intro %}
+                <div class="cuisine-intro">{{ cuisine_intro }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Summary Row -->
+        <div class="summary-row">
+            <div class="summary-card green">
+                <span class="s-num">{{ results | selectattr('label', 'equalto', 'Healthy') | list | length }}</span>
+                <span class="s-label">Healthy Dishes</span>
+            </div>
+            <div class="summary-card yellow">
+                <span class="s-num">{{ results | selectattr('label', 'equalto', 'Moderate') | list | length }}</span>
+                <span class="s-label">Moderate Dishes</span>
+            </div>
+            <div class="summary-card red">
+                <span class="s-num">{{ results | selectattr('label', 'equalto', 'Unhealthy') | list | length }}</span>
+                <span class="s-label">Risky Dishes</span>
+            </div>
+            <div class="summary-card warn">
+                <span class="s-num">{{ results | selectattr('warning', 'equalto', true) | list | length }}</span>
+                <span class="s-label">Personal Warnings</span>
+            </div>
+        </div>
+
+        <!-- Per-Dish Cards -->
+        <h3 class="section-title">Dish-by-Dish Breakdown</h3>
+        <div class="dish-grid">
+            {% for r in results %}
+            <div class="dish-card {{ r.label.lower() }} {% if r.warning %}warned{% endif %}">
+                <div class="dish-top">
+                    <span class="dish-emoji">{{ r.emoji }}</span>
+                    <span class="dish-name">{{ r.dish }}</span>
+                </div>
+                <div class="dish-bottom">
+                    <span class="dish-badge {{ r.label.lower() }}">{{ r.label }}</span>
+                    {% if r.warning %}
+                    <span class="dish-warning">{{ r.warning_msg }}</span>
+                    {% endif %}
+                    {% if r.cuisine_note %}
+                    <span class="dish-note">ℹ️ {{ r.cuisine_note }}</span>
+                    {% endif %}
+                    {% if r.base_label != r.label %}
+                    <span class="dish-adjusted">ML said: {{ r.base_label }} → Adjusted</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Safe to Order -->
+        {% if safe_dishes %}
+        <div class="recommendation-box green-box">
+            <h4>✅ Safe to Order</h4>
+            <div class="rec-chips">
+                {% for dish in safe_dishes %}
+                <span class="chip green-chip">{{ dish }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Avoid -->
+        {% if avoid_dishes %}
+        <div class="recommendation-box red-box">
+            <h4>❌ Avoid or Limit</h4>
+            <div class="rec-chips">
+                {% for dish in avoid_dishes %}
+                <span class="chip red-chip">{{ dish }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ML Transparency Section -->
+        <div class="transparency-box">
+            <h4>🤖 How This Was Analyzed</h4>
+            <div class="trans-steps">
+                <div class="t-step">
+                    <span class="t-num">1</span>
+                    <p><strong>ML Classification</strong> — {{ model_info.get('model_name', 'Random Forest') }} trained on {{ "{:,}".format(model_info.get('total_recipes', 0)) }} recipes classified each dish</p>
+                </div>
+                <div class="t-step">
+                    <span class="t-num">2</span>
+                    <p><strong>Cuisine Context</strong> — Labels adjusted for {{ cuisine }} cultural staples to prevent unfair penalization</p>
+                </div>
+                <div class="t-step">
+                    <span class="t-num">3</span>
+                    <p><strong>Personalization</strong> — Risk levels elevated for dishes dangerous to {{ condition }} patients specifically</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- ── HOW IT WORKS (shown when no results) ── -->
+    {% if not results %}
+    <section class="how-it-works">
+        <h3>How PersonalMenu Works</h3>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-icon">🤖</div>
+                <h4>ML Classification</h4>
+                <p>Random Forest model trained on 500K+ real recipes classifies each dish as Healthy, Moderate, or Unhealthy</p>
+            </div>
+            <div class="step">
+                <div class="step-icon">🌍</div>
+                <h4>Cuisine Context</h4>
+                <p>Scoring adjusts per cuisine — North Indian dal is judged differently than Italian carbonara</p>
+            </div>
+            <div class="step">
+                <div class="step-icon">🩺</div>
+                <h4>Your Personalization</h4>
+                <p>Risk levels adapt to your condition — a dessert safe for a healthy person is flagged Critical for diabetics</p>
+            </div>
+            <div class="step">
+                <div class="step-icon">📊</div>
+                <h4>Health Score</h4>
+                <p>Every dish is scored and aggregated into a single 0–100 menu health score for quick comparison</p>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+    <p>PersonalMenu · AI-Powered Menu Health Analysis · Built with Python, Flask & scikit-learn</p>
+    <p class="footer-note">This tool is for informational purposes only. Consult a doctor for medical dietary advice.</p>
+</footer>
+
+<script>
+    // Auto-scroll to results
+    {% if results %}
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    {% endif %}
+
+    // Animate score ring on load
+    document.querySelectorAll('.ring-fill').forEach(el => {
+        el.style.animation = 'fillRing 1.2s ease forwards';
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — PersonalMenu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">
+            <span class="logo-icon">🍽️</span>
+            <span class="logo-text">PersonalMenu</span>
+        </div>
+        <nav>
+            <a href="/" class="nav-link">Analyzer</a>
+            <a href="/about" class="nav-link active">About</a>
+        </nav>
+        <div class="model-badge">
+            {{ model_info.get('model_name', 'ML Model') }}
+            <span class="acc">{{ model_info.get('chosen_accuracy', '') }}% acc</span>
+        </div>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-tag">Project Documentation</div>
+    <h1>About <span class="highlight">PersonalMenu</span></h1>
+    <p class="hero-sub">An AI-powered personalized restaurant menu health analyzer built with Python, NLP, and Machine Learning.</p>
+</section>
+
+<main>
+
+    <!-- Model Stats -->
+    <section class="about-card">
+        <h3>📊 Model Performance</h3>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span class="stat-num">{{ model_info.get('lr_accuracy', 'N/A') }}%</span>
+                <span class="stat-label">Logistic Regression</span>
+            </div>
+            <div class="stat-box highlight-box">
+                <span class="stat-num">{{ model_info.get('rf_accuracy', 'N/A') }}%</span>
+                <span class="stat-label">Random Forest ✓ Chosen</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">{{ "{:,}".format(model_info.get('total_recipes', 0)) }}</span>
+                <span class="stat-label">Recipes Trained On</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">3</span>
+                <span class="stat-label">Classification Labels</span>
+            </div>
+        </div>
+        <p class="about-note">We trained both Logistic Regression and Random Forest, then chose the model with higher accuracy. Random Forest outperformed because it handles non-linear relationships between dish ingredients and health labels better.</p>
+    </section>
+
+    <!-- Pipeline -->
+    <section class="about-card">
+        <h3>🔁 ML Pipeline</h3>
+        <div class="pipeline">
+            <div class="pipe-step">
+                <div class="pipe-icon">📂</div>
+                <div class="pipe-text">
+                    <strong>Dataset</strong>
+                    <p>food.com Kaggle dataset — 500K+ recipes with nutritional data (calories, fat, sugar, protein, sodium)</p>
+                </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <div class="pipe-icon">🏷️</div>
+                <div class="pipe-text">
+                    <strong>Custom Labeling</strong>
+                    <p>We defined our own health thresholds based on WHO guidelines to label each dish as Healthy / Moderate / Unhealthy</p>
+                </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <div class="pipe-icon">🔤</div>
+                <div class="pipe-text">
+                    <strong>TF-IDF Vectorization</strong>
+                    <p>Dish names + ingredients converted to numerical vectors. Bigrams included (e.g. "deep fried", "low fat") for better context</p>
+                </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <div class="pipe-icon">🤖</div>
+                <div class="pipe-text">
+                    <strong>Random Forest Classifier</strong>
+                    <p>100 decision trees trained on 80% of data, tested on 20%. Outperformed Logistic Regression in all 3 label categories</p>
+                </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <div class="pipe-icon">🌍</div>
+                <div class="pipe-text">
+                    <strong>Cuisine Context Layer</strong>
+                    <p>Our original contribution — adjusts ML labels for cultural staples unfairly penalized by generic models</p>
+                </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <div class="pipe-icon">🩺</div>
+                <div class="pipe-text">
+                    <strong>Personalization Layer</strong>
+                    <p>Our original contribution — overrides labels based on health condition-specific keyword rules (Diabetic, Hypertensive, Obese)</p>
+                </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <div class="pipe-icon">📊</div>
+                <div class="pipe-text">
+                    <strong>Health Score (0–100)</strong>
+                    <p>Weighted average of per-dish scores: Healthy=100, Moderate=55, Unhealthy=10</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What Makes it Unique -->
+    <section class="about-card">
+        <h3>💡 What Makes This Unique</h3>
+        <div class="unique-grid">
+            <div class="unique-item">
+                <span class="u-icon">🏷️</span>
+                <div>
+                    <strong>We Built Our Own Dataset Labels</strong>
+                    <p>No pre-labeled menu health dataset exists publicly. We defined nutritional thresholds based on WHO guidelines and labeled 500K+ recipes ourselves.</p>
+                </div>
+            </div>
+            <div class="unique-item">
+                <span class="u-icon">🌍</span>
+                <div>
+                    <strong>Cuisine-Aware Bias Correction</strong>
+                    <p>Generic models penalize cultural staples unfairly. Our cuisine layer corrects this — Dal Tadka is not judged the same as french fries.</p>
+                </div>
+            </div>
+            <div class="unique-item">
+                <span class="u-icon">🩺</span>
+                <div>
+                    <strong>Condition-Based Personalization</strong>
+                    <p>ML output is just the starting point. Our rule-based layer adapts every dish's risk level to the specific user's health condition.</p>
+                </div>
+            </div>
+            <div class="unique-item">
+                <span class="u-icon">🔍</span>
+                <div>
+                    <strong>Full Transparency</strong>
+                    <p>We show when a label was adjusted and why — users can see the raw ML prediction vs. the final personalized label for every dish.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Future Scope -->
+    <section class="about-card">
+        <h3>🚀 Future Scope (Phase 2)</h3>
+        <div class="future-grid">
+            <div class="future-item">
+                <span>📸</span>
+                <p><strong>OCR Photo Input</strong> — Upload a menu photo, app reads and analyzes it automatically</p>
+            </div>
+            <div class="future-item">
+                <span>📱</span>
+                <p><strong>Mobile App</strong> — React Native app with camera scan at restaurants</p>
+            </div>
+            <div class="future-item">
+                <span>🔗</span>
+                <p><strong>Restaurant API Integration</strong> — Connect with Zomato/Swiggy APIs for real-time menu data</p>
+            </div>
+            <div class="future-item">
+                <span>🧠</span>
+                <p><strong>Deep Learning Upgrade</strong> — Replace Random Forest with BERT-based food NLP model</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>PersonalMenu · AI-Powered Menu Health Analysis · Built with Python, Flask & scikit-learn</p>
+    <p class="footer-note">This tool is for informational purposes only. Consult a doctor for medical dietary advice.</p>
+</footer>
+
+</body>
+</html>
